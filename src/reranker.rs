@@ -165,11 +165,11 @@ impl Reranker {
             return vec![];
         }
 
-        let mut scored: Vec<ScoredSequence> = sequences
+        let (mut scored, recency): (Vec<ScoredSequence>, Vec<f64>) = sequences
             .into_iter()
             .map(|tokens| {
                 let mut rel = 0.0_f64;
-                let mut div = 1.0_f64;
+                let div = 1.0_f64;
                 let mut nov = 1.0_f64;
                 let mut qual = Self::score_quality(&tokens);
                 let mut rec = 0.0_f64;
@@ -201,9 +201,9 @@ impl Reranker {
                     quality: qual,
                     composite: 0.0,
                 };
-                ScoredSequence { tokens, score, rank: 0 }
+                (ScoredSequence { tokens, score, rank: 0 }, rec)
             })
-            .collect();
+            .unzip();
 
         // Compute pairwise diversity now that we have all sequences
         let all_seqs: Vec<Vec<String>> = scored.iter().map(|s| s.tokens.clone()).collect();
@@ -226,11 +226,12 @@ impl Reranker {
         let total_w = w_rel + w_div + w_nov + w_qual + w_rec;
         let denom = if total_w == 0.0 { 1.0 } else { total_w };
 
-        for s in &mut scored {
+        for (s, rec) in scored.iter_mut().zip(&recency) {
             s.score.composite = (w_rel * s.score.relevance
                 + w_div * s.score.diversity
                 + w_nov * s.score.novelty
-                + w_qual * s.score.quality)
+                + w_qual * s.score.quality
+                + w_rec * rec)
                 / denom;
             s.score.composite = s.score.composite.clamp(0.0, 1.0);
         }
@@ -381,6 +382,21 @@ mod tests {
 
     fn seq(words: &[&str]) -> Vec<String> {
         words.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn recency_weight_contributes_to_composite() {
+        // Before 5.0.3 the recency score was computed and then dropped, so a
+        // recency-only weighting gave every sequence a composite of 0.
+        let mut reranker = Reranker::new();
+        for k in ["relevance", "diversity", "novelty", "quality"] {
+            reranker.weights.insert(k.to_string(), 0.0);
+        }
+        let ranked = reranker.rank(
+            vec![seq(&["a", "b"]), seq(&["c", "d"])],
+            &[RankingCriterion::Recency { timestamps: vec![5, 10] }],
+        );
+        assert!((ranked[0].score.composite - 0.75).abs() < 1e-9, "{}", ranked[0].score.composite);
     }
 
     #[test]

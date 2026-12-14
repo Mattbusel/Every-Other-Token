@@ -15,6 +15,8 @@ jobs:
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
 
       - name: Cache cargo registry
         uses: actions/cache@v4
@@ -28,6 +30,9 @@ jobs:
 
       - name: cargo test
         run: cargo test
+
+      - name: cargo clippy
+        run: cargo clippy --all-targets -- -D warnings
 
       # Informational: the project aims for a 1:1 test-to-production line
       # ratio, but a line count is not a correctness signal, so it does not

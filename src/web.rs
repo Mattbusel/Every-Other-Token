@@ -945,7 +945,7 @@ async fn handle_connection(
             stream.write_all(response.as_bytes()).await?;
         }
         "/batch" => {
-            // POST /batch: run multiple prompts through Mock provider and return token counts.
+            // POST /batch: run up to 10 prompts through one provider (default: mock) and return token counts.
             use tokio::io::AsyncReadExt;
 
             // Read remaining body from the TCP stream (after the HTTP header).
@@ -1004,8 +1004,15 @@ async fn handle_connection(
             };
             let transform = Transform::from_str_loose(&transform_str).unwrap_or(Transform::Reverse);
             let rate = req.rate.clamp(0.0, 1.0);
+            // An empty or unknown provider keeps the old behaviour: the mock
+            // provider, which needs no API key.
+            let provider = if req.provider.is_empty() {
+                Provider::Mock
+            } else {
+                req.provider.parse::<Provider>().unwrap_or(Provider::Mock)
+            };
             let model = if req.model.is_empty() {
-                Provider::Mock.default_model().to_string()
+                provider.default_model().to_string()
             } else {
                 req.model
             };
@@ -1014,7 +1021,7 @@ async fn handle_connection(
             for prompt in &req.prompts {
                 let (tx, mut rx) = mpsc::unbounded_channel::<TokenEvent>();
                 let interceptor_result = TokenInterceptor::new(
-                    Provider::Mock,
+                    provider.clone(),
                     transform.clone(),
                     model.clone(),
                     false,
@@ -1022,19 +1029,29 @@ async fn handle_connection(
                     false,
                 )
                 .map_err(|e| e.to_string());
-                if let Ok(mut interceptor) = interceptor_result {
-                    interceptor = interceptor.with_rate(rate);
-                    interceptor.web_tx = Some(tx);
-                    let _ = interceptor.intercept_stream(prompt).await;
+                let mut error: Option<String> = None;
+                match interceptor_result {
+                    Ok(mut interceptor) => {
+                        interceptor = interceptor.with_rate(rate);
+                        interceptor.web_tx = Some(tx);
+                        if let Err(e) = interceptor.intercept_stream(prompt).await {
+                            error = Some(e.to_string());
+                        }
+                    }
+                    Err(e) => error = Some(e),
                 }
                 let mut token_count = 0usize;
                 while rx.try_recv().is_ok() {
                     token_count += 1;
                 }
-                results.push(serde_json::json!({
+                let mut item = serde_json::json!({
                     "prompt": prompt,
                     "token_count": token_count,
-                }));
+                });
+                if let Some(e) = error {
+                    item["error"] = serde_json::Value::String(e);
+                }
+                results.push(item);
             }
 
             let body = serde_json::json!({"results": results}).to_string();
@@ -1124,7 +1141,7 @@ mod tests {
     #[test]
     fn test_parse_query_empty() {
         let params = parse_query("");
-        assert!(params.is_empty() || params.get("").map_or(true, |v| v.is_empty()));
+        assert!(params.is_empty() || params.get("").is_none_or(|v| v.is_empty()));
     }
 
     #[test]

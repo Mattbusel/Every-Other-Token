@@ -1678,9 +1678,8 @@ impl TokenInterceptor {
         }
         if self.visual_mode {
             println!(
-                "{}{}  {}",
+                "{}original  {}",
                 label("legend"),
-                "original",
                 "transformed".bright_cyan().bold()
             );
         }

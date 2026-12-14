@@ -226,8 +226,8 @@ impl CodeSimulator {
         let mut results = Vec::new();
         for line in code.lines() {
             let trimmed = line.trim();
-            if trimmed.starts_with("echo ") {
-                let arg = trimmed[5..].trim().trim_matches('"').trim_matches('\'');
+            if let Some(rest) = trimmed.strip_prefix("echo ") {
+                let arg = rest.trim().trim_matches('"').trim_matches('\'');
                 results.push(arg.to_string());
             }
         }
@@ -237,13 +237,11 @@ impl CodeSimulator {
     fn extract_string_arg(s: &str) -> Option<String> {
         // Find first " or ' and extract until the matching close
         let s = s.trim();
-        if s.starts_with('"') {
-            let inner = &s[1..];
+        if let Some(inner) = s.strip_prefix('"') {
             if let Some(end) = inner.find('"') {
                 return Some(inner[..end].to_string());
             }
-        } else if s.starts_with('\'') {
-            let inner = &s[1..];
+        } else if let Some(inner) = s.strip_prefix('\'') {
             if let Some(end) = inner.find('\'') {
                 return Some(inner[..end].to_string());
             }

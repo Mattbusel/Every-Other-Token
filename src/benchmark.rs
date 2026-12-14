@@ -79,7 +79,7 @@ pub fn strategy_every_other(tokens: &[String]) -> Vec<String> {
 
 /// Keep the top half of tokens by positional importance (first half = more important).
 pub fn strategy_importance_top_half(tokens: &[String]) -> Vec<String> {
-    let keep = (tokens.len() + 1) / 2;
+    let keep = tokens.len().div_ceil(2);
     tokens[..keep].to_vec()
 }
 
@@ -302,7 +302,7 @@ mod tests {
             elapsed_us: 100,
         };
         let s = r.composite_score();
-        assert!(s >= 0.0 && s <= 1.0, "composite={}", s);
+        assert!((0.0..=1.0).contains(&s), "composite={}", s);
     }
 
     #[test]

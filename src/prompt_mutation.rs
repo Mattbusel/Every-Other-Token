@@ -249,7 +249,7 @@ impl PromptMutator {
             if result.to_lowercase().contains(*word) {
                 // Use seed to decide whether to apply each substitution
                 rng_state = rng_state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
-                if rng_state % 2 == 0 || count < 3 {
+                if rng_state.is_multiple_of(2) || count < 3 {
                     // Case-preserving replacement of first occurrence
                     if let Some(pos) = result.to_lowercase().find(*word) {
                         let original_segment = &result[pos..pos + word.len()];
@@ -290,7 +290,7 @@ impl PromptMutator {
         let mut result = prompt.to_string();
         for (src, dst) in table {
             if !src.is_empty() {
-                result = result.replace(*src, *dst);
+                result = result.replace(*src, dst);
             }
         }
         result
@@ -325,6 +325,7 @@ impl PromptMutator {
             .join(". ")
     }
 
+    #[allow(clippy::only_used_in_recursion)]
     fn strategy_mutations(&self, prompt: &str, strategy: &MutationStrategy) -> Vec<MutationType> {
         match strategy {
             MutationStrategy::Systematic => vec![

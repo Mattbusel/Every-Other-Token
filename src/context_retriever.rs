@@ -325,7 +325,7 @@ mod tests {
         );
         let retriever = BM25Retriever::new(store.clone());
         let results = retriever.search("quantum physics", 2);
-        assert!(results.len() >= 1);
+        assert!(!results.is_empty());
         // The physics doc should rank first
         let top_doc = store.get(results[0].0).unwrap();
         assert!(top_doc.title.contains("Exact"));

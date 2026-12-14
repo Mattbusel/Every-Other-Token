@@ -192,7 +192,7 @@ pub fn pair_frequencies(corpus: &[Vec<String>]) -> HashMap<(String, String), usi
 // ── Merge application ─────────────────────────────────────────────────────────
 
 /// Replace every occurrence of `merge.pair` with `merge.merged` in `corpus`.
-pub fn apply_merge(corpus: &mut Vec<Vec<String>>, merge: &BpeMerge) {
+pub fn apply_merge(corpus: &mut [Vec<String>], merge: &BpeMerge) {
     for seq in corpus.iter_mut() {
         let mut new_seq: Vec<String> = Vec::with_capacity(seq.len());
         let mut i = 0;

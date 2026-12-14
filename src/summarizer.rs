@@ -276,7 +276,7 @@ mod tests {
     fn ratio_based_selection() {
         // 3 sentences, ratio 0.67 → ceil(2.01) = 3, but let's use 0.34 → ceil(1.02)=2
         let result = ExtractiveSummarizer::summarize_ratio(SHORT_TEXT, 0.4, &[]);
-        assert!(result.len() >= 1);
+        assert!(!result.is_empty());
         assert!(result.len() <= 3);
     }
 

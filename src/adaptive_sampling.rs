@@ -111,7 +111,7 @@ impl AdaptiveSampler {
     ///
     /// `temp < 1.0` → sharper (more deterministic).
     /// `temp > 1.0` → flatter (more random).
-    pub fn apply_temperature(probs: &mut Vec<TokenProb>, temp: f64) {
+    pub fn apply_temperature(probs: &mut [TokenProb], temp: f64) {
         if temp <= 0.0 {
             return;
         }
@@ -203,7 +203,7 @@ impl AdaptiveSampler {
     // ── Normalize ────────────────────────────────────────────────────────────
 
     /// Renormalize probabilities so they sum to 1.0 after filtering.
-    pub fn normalize(probs: &mut Vec<TokenProb>) {
+    pub fn normalize(probs: &mut [TokenProb]) {
         let total: f64 = probs.iter().map(|tp| tp.probability).sum();
         if total > 0.0 {
             for tp in probs.iter_mut() {
@@ -216,7 +216,7 @@ impl AdaptiveSampler {
 
     /// Weighted random draw using a linear congruential generator seeded with
     /// `seed`. Returns `None` if `probs` is empty.
-    pub fn sample<'a>(probs: &'a [TokenProb], seed: u64) -> Option<&'a TokenProb> {
+    pub fn sample(probs: &[TokenProb], seed: u64) -> Option<&TokenProb> {
         if probs.is_empty() {
             return None;
         }
@@ -246,7 +246,7 @@ impl AdaptiveSampler {
     // ── Internal helpers ─────────────────────────────────────────────────────
 
     /// Compute softmax probabilities from the logit field.
-    fn softmax_from_logits(probs: &mut Vec<TokenProb>) {
+    fn softmax_from_logits(probs: &mut [TokenProb]) {
         let max_logit = probs
             .iter()
             .map(|tp| tp.logit)

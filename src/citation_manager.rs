@@ -168,7 +168,7 @@ impl Citation {
                 let author_abbrev = self.authors.iter().map(|a| {
                     let parts: Vec<_> = a.split_whitespace().collect();
                     if parts.len() >= 2 {
-                        format!("{} {}", &parts[..parts.len()-1].iter().map(|p| format!("{}.", &p[..1])).collect::<Vec<_>>().join(" "), parts.last().unwrap())
+                        format!("{} {}", parts[..parts.len()-1].iter().map(|p| format!("{}.", &p[..1])).collect::<Vec<_>>().join(" "), parts.last().unwrap())
                     } else {
                         a.clone()
                     }
@@ -331,8 +331,8 @@ impl CitationExtractor {
         let mut refs = Vec::new();
 
         // Numeric refs: [1], [12], etc.
-        let mut chars = text.char_indices().peekable();
-        while let Some((i, c)) = chars.next() {
+        let chars = text.char_indices().peekable();
+        for (i, c) in chars {
             if c == '[' {
                 let rest = &text[i..];
                 if let Some(end) = rest.find(']') {
@@ -354,7 +354,7 @@ impl CitationExtractor {
                     // Check pattern: "Name, YYYY" or "Name YYYY"
                     let has_year = inner.split_whitespace().any(|w| {
                         w.len() == 4 && w.chars().all(|c| c.is_ascii_digit())
-                            && w.starts_with(|c: char| c == '1' || c == '2')
+                            && w.starts_with(['1', '2'])
                     });
                     if has_year && inner.contains(',') {
                         refs.push(format!("({})", inner));
@@ -381,7 +381,7 @@ impl CitationExtractor {
 
         let text_lower = text.to_lowercase();
         let sentences: Vec<&str> = text
-            .split(|c| c == '.' || c == '!' || c == '?')
+            .split(['.', '!', '?'])
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .collect();

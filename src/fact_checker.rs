@@ -52,7 +52,7 @@ pub struct ClaimExtractor;
 impl ClaimExtractor {
     pub fn extract(text: &str) -> Vec<Claim> {
         let sentences: Vec<&str> = text
-            .split(|c| c == '.' || c == '!' || c == '?')
+            .split(['.', '!', '?'])
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .collect();
@@ -106,14 +106,13 @@ fn has_statistical_markers(lower: &str) -> bool {
     // digit followed by a unit-like word
     let words: Vec<&str> = lower.split_whitespace().collect();
     for (i, w) in words.iter().enumerate() {
-        if w.chars().any(|c| c.is_ascii_digit()) {
-            if i + 1 < words.len() {
+        if w.chars().any(|c| c.is_ascii_digit())
+            && i + 1 < words.len() {
                 let next = words[i + 1];
                 if matches!(next, "million" | "billion" | "thousand" | "km" | "kg" | "mb" | "gb") {
                     return true;
                 }
             }
-        }
     }
     false
 }
@@ -128,7 +127,7 @@ fn has_temporal_markers(lower: &str) -> bool {
         let digits: String = w.chars().filter(|c| c.is_ascii_digit()).collect();
         if digits.len() == 4 {
             if let Ok(year) = digits.parse::<u32>() {
-                if year >= 1000 && year <= 9999 {
+                if (1000..=9999).contains(&year) {
                     return true;
                 }
             }

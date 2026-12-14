@@ -28,7 +28,7 @@ pub struct EntityMention {
 /// not the first word of the sentence).
 pub fn extract_claims(text: &str) -> Vec<String> {
     let sentences: Vec<&str> = text
-        .split(|c| c == '.' || c == '!' || c == '?')
+        .split(['.', '!', '?'])
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .collect();
@@ -248,7 +248,7 @@ impl ConsistencyChecker {
         // Look for numeric entities with the same preceding context word but
         // different values.
         let sentences: Vec<&str> = text
-            .split(|c| c == '.' || c == '!' || c == '?')
+            .split(['.', '!', '?'])
             .collect();
 
         let mut entity_values: std::collections::HashMap<String, Vec<f64>> =
@@ -269,7 +269,7 @@ impl ConsistencyChecker {
             }
         }
 
-        for (_key, vals) in &entity_values {
+        for vals in entity_values.values() {
             if vals.len() > 1 {
                 checks += 1;
                 let min = vals.iter().cloned().fold(f64::INFINITY, f64::min);
@@ -381,8 +381,8 @@ impl HallucinationDetector {
                 // Entity mismatch: numeric entities in output not found in source
                 let out_entities = extract_entities(output);
                 for oe in &out_entities {
-                    if matches!(oe.entity_type.as_str(), "NUMBER" | "PERCENT" | "QUANTITY") {
-                        if !gc.source_text.contains(&oe.text) {
+                    if matches!(oe.entity_type.as_str(), "NUMBER" | "PERCENT" | "QUANTITY")
+                        && !gc.source_text.contains(&oe.text) {
                             // Find the closest numeric entity in source by value
                             let nearest = gc
                                 .source_entities
@@ -397,14 +397,13 @@ impl HallucinationDetector {
                                     let a: f64 =
                                         oe.text.parse().unwrap_or(0.0);
                                     let b: f64 = se.text.parse().unwrap_or(0.0);
-                                    ((a - b).abs() as u64)
+                                    (a - b).abs() as u64
                                 });
                             let nearest_text = nearest
                                 .map(|se| se.text.clone())
                                 .unwrap_or_else(|| "(none)".to_owned());
                             mismatches.push((oe.text.clone(), nearest_text));
                         }
-                    }
                 }
 
                 let gs = if n > 0 { total_score / n as f64 } else { 1.0 };

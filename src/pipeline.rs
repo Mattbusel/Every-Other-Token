@@ -129,7 +129,7 @@ impl Stage<Vec<String>, Vec<String>> for DeduplicateStage {
     fn process(&self, input: Vec<String>) -> Vec<String> {
         let mut out: Vec<String> = Vec::with_capacity(input.len());
         for token in input {
-            if out.last().map_or(true, |last| last != &token) {
+            if out.last() != Some(&token) {
                 out.push(token);
             }
         }

@@ -66,7 +66,8 @@ pub struct TfIdfVector {
 }
 
 impl TfIdfVector {
-    fn from_map(map: HashMap<String, f64>) -> Self {
+    /// Build a vector from term weights, computing its Euclidean magnitude.
+    pub fn from_map(map: HashMap<String, f64>) -> Self {
         let magnitude = map.values().map(|v| v * v).sum::<f64>().sqrt();
         Self {
             term_freq: map,

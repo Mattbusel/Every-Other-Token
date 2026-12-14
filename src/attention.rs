@@ -696,7 +696,7 @@ mod scoring_tests {
         let scores = scorer.score_tokens(&tokens);
         assert_eq!(scores.len(), tokens.len());
         for &s in &scores {
-            assert!(s >= 0.0 && s <= 1.0 + 1e-9, "score out of range: {s}");
+            assert!((0.0..=1.0 + 1e-9).contains(&s), "score out of range: {s}");
         }
     }
 }

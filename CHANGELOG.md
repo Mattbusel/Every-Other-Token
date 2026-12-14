@@ -7,7 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [5.0.2] - 2026-11-14
+## [5.0.3] - 2026-12-14
+
+### Added
+- **Python package 0.2.0: from heatmap to decision.** `uncertain_spans(resp)` returns the runs of low-confidence tokens as text with character offsets (what to verify or send to retrieval), and `check(resp, min_mean_confidence=, max_low_fraction=, min_token_confidence=)` returns a pass or fail with reasons and the spans. `eot-py` takes the same limits as `--min-mean-confidence`, `--max-low-fraction` and `--min-token-confidence` and exits with status 3 when one is not met, so CI can fail on a prompt change that makes answers less sure; `--format json` adds `check` and `uncertain_spans`. Guide: [docs/python.md](docs/python.md#gate-a-pipeline-which-spans-to-check-pass-or-fail-020).
+
+### Fixed
+- **`POST /batch` ignored `provider`.** The web server's batch endpoint parsed the `provider` field and then always ran the mock provider. It now runs the named provider (empty or unknown still means mock), and a per-prompt failure such as a missing API key is returned as `error` instead of a silent `token_count` of 0.
+- **`Reranker` recency.** With a `Recency` criterion the recency score was computed and then dropped, while its weight still counted in the divisor, so recency lowered every composite instead of ranking by recency. It is now part of the weighted composite.
+- `cargo clippy --all-targets -- -D warnings` passes (it failed on an always-true assertion in a test), and CI now runs it.
+
+
 
 ### Added
 - **Python package `every-other-token` (PyPI, version 0.1.0, in `python/`).** `render(resp)` takes an OpenAI Chat Completion or Completion made with logprobs (SDK object or dict), a list of streamed chunks, a response from vLLM or another OpenAI-compatible server, or a vLLM offline `RequestOutput`, and returns an HTML confidence heatmap that Jupyter displays directly: tokens tinted green, amber or red with the same thresholds and arithmetic as the CLI, and a hover card with probability, logprob, perplexity and the top alternatives. `parse()` and `summarize()` give the numbers without the HTML. Characters split across byte-fragment tokens are joined back together, including when the fragments arrive in different stream chunks. Legacy Completion alternatives are listed most likely first (a logprob of exactly 0.0 counts as the top choice). An empty chat logprobs list gives an empty heatmap, a refusal shows the refusal's tokens, and a list of several vLLM `RequestOutput`s raises an error that says to pass one of them. Pure Python, no dependencies. Command line: `eot-py response.json -o heatmap.html` (also `--format text` and `--format json`). Guide: [docs/python.md](docs/python.md).

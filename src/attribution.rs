@@ -839,7 +839,7 @@ impl AttributionRenderer {
     fn score_bar(&self, score: f64) -> String {
         let width = (score.abs() * 40.0).round() as usize;
         let ch = if score >= 0.0 { '+' } else { '-' };
-        std::iter::repeat(ch).take(width.min(40)).collect()
+        std::iter::repeat_n(ch, width.min(40)).collect()
     }
 
     fn ansi_color(&self, score: f64) -> &'static str {

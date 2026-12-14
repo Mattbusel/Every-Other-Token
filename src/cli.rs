@@ -912,6 +912,7 @@ mod tests {
         let bad_path = "/nonexistent_dir_eot_test/output.json";
         let result = std::fs::OpenOptions::new()
             .create(true)
+            .truncate(true)
             .write(true)
             .open(bad_path);
         assert!(result.is_err(), "opening a path in a nonexistent dir should fail");

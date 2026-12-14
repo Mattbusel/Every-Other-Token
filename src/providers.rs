@@ -567,7 +567,7 @@ mod tests {
         let chunk: OpenAIChunk = serde_json::from_str(json).expect("deser failed");
         assert_eq!(chunk.choices.len(), 1);
         assert_eq!(
-            chunk.choices[0].delta.content.as_ref().map(|s| s.as_str()),
+            chunk.choices[0].delta.content.as_deref(),
             Some("Hi")
         );
     }

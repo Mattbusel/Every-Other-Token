@@ -331,10 +331,8 @@ mod tests {
     #[test]
     fn route_and_configure_returns_config() {
         let tokens: Vec<String> = (0..20).map(|i| format!("tok{}", i)).collect();
-        let (strategy, config) = route_and_configure(&tokens);
         // Just check it doesn't panic and returns a valid pair.
-        let _ = strategy;
-        assert!(config.max_tokens > 0 || config.max_tokens == 0);
+        let (_strategy, _config) = route_and_configure(&tokens);
     }
 
     #[test]

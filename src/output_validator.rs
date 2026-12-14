@@ -308,13 +308,13 @@ impl OutputValidator {
 
     /// Minimal glob-like pattern matching supporting `*`, `?`, `^` (start anchor), `$` (end anchor).
     pub fn simple_regex_match(text: &str, pattern: &str) -> bool {
-        let (anchored_start, rest) = if pattern.starts_with('^') {
-            (true, &pattern[1..])
+        let (anchored_start, rest) = if let Some(r) = pattern.strip_prefix('^') {
+            (true, r)
         } else {
             (false, pattern)
         };
-        let (anchored_end, pat) = if rest.ends_with('$') {
-            (true, &rest[..rest.len() - 1])
+        let (anchored_end, pat) = if let Some(r) = rest.strip_suffix('$') {
+            (true, r)
         } else {
             (false, rest)
         };

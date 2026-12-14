@@ -84,7 +84,7 @@ fn tokenise(text: &str) -> Vec<String> {
 
 /// Split text into non-empty sentences (split on `.`, `!`, `?`).
 fn sentences(text: &str) -> Vec<String> {
-    text.split(|c| c == '.' || c == '!' || c == '?')
+    text.split(['.', '!', '?'])
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty())
         .collect()
@@ -396,7 +396,7 @@ mod tests {
     fn overall_score_in_range() {
         let scores = QualityScorer::score_all(PROMPT, GOOD_RESPONSE);
         let overall = QualityScorer::overall_score(&scores);
-        assert!(overall >= 0.0 && overall <= 1.0, "overall={}", overall);
+        assert!((0.0..=1.0).contains(&overall), "overall={}", overall);
     }
 
     #[test]

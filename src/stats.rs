@@ -131,8 +131,8 @@ impl NgramAnalyzer {
         let analyzer = NgramAnalyzer::new(2);
         let counts = analyzer.compute(tokens);
         let mut pairs: Vec<(Vec<String>, u64)> =
-            counts.into_iter().map(|(k, v)| (k, v)).collect();
-        pairs.sort_by(|a, b| b.1.cmp(&a.1));
+            counts.into_iter().collect();
+        pairs.sort_by_key(|p| std::cmp::Reverse(p.1));
         pairs.truncate(n);
         pairs
     }
@@ -142,7 +142,7 @@ impl NgramAnalyzer {
         let analyzer = NgramAnalyzer::new(window);
         let counts = analyzer.compute(tokens);
         let mut pairs: Vec<(Vec<String>, u64)> = counts.into_iter().collect();
-        pairs.sort_by(|a, b| b.1.cmp(&a.1));
+        pairs.sort_by_key(|p| std::cmp::Reverse(p.1));
         pairs.truncate(n);
         pairs
     }

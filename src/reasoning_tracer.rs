@@ -90,16 +90,13 @@ impl ReasoningTracer {
 
     /// Split `text` into raw step strings using common markers.
     pub fn extract_steps(text: &str) -> Vec<ReasoningStep> {
-        let mut raw: Vec<String> = Vec::new();
-
-        // Try numbered list: "1.", "1)", "Step 1:"
+        // Try numbered list: "1.", "1)", "Step 1:"; otherwise transition words.
         let numbered_re = Self::split_numbered(text);
-        if numbered_re.len() > 1 {
-            raw = numbered_re;
+        let mut raw: Vec<String> = if numbered_re.len() > 1 {
+            numbered_re
         } else {
-            // Try transition words
-            raw = Self::split_transition_words(text);
-        }
+            Self::split_transition_words(text)
+        };
 
         if raw.is_empty() {
             raw = vec![text.trim().to_string()];
@@ -132,7 +129,7 @@ impl ReasoningTracer {
             // Matches "1.", "1)", "Step 1:", "Step 1 -"
             let is_marker = {
                 let digits_dot = trimmed.len() > 1
-                    && trimmed.chars().next().map_or(false, |c| c.is_ascii_digit())
+                    && trimmed.chars().next().is_some_and(|c| c.is_ascii_digit())
                     && (trimmed.chars().nth(1) == Some('.')
                         || trimmed.chars().nth(1) == Some(')'));
                 let step_kw = trimmed.to_lowercase().starts_with("step ");
@@ -257,7 +254,7 @@ impl ReasoningTracer {
         }
 
         let total: usize = scores.iter().map(|(_, s)| s).sum();
-        let confidence = (best.1 as f64 / total as f64).min(1.0).max(0.4);
+        let confidence = (best.1 as f64 / total as f64).clamp(0.4, 1.0);
         (best.0.clone(), confidence)
     }
 
@@ -541,6 +538,6 @@ mod tests {
         let a = ReasoningChain { steps: vec![], final_answer: None, overall_quality: 0.8 };
         let b = ReasoningChain { steps: vec![], final_answer: None, overall_quality: 0.8 };
         let sim = ReasoningTracer::compare_chains(&a, &b);
-        assert!(sim >= 0.0 && sim <= 1.0);
+        assert!((0.0..=1.0).contains(&sim));
     }
 }

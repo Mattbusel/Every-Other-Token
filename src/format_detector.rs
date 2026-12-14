@@ -214,12 +214,7 @@ impl FormatDetector {
     }
 
     fn find_byte(bytes: &[u8], start: usize, target: u8) -> Option<usize> {
-        for i in start..bytes.len() {
-            if bytes[i] == target {
-                return Some(i);
-            }
-        }
-        None
+        bytes.get(start..)?.iter().position(|&b| b == target).map(|p| start + p)
     }
 
     fn looks_like_yaml(text: &str) -> bool {
@@ -474,9 +469,6 @@ impl StructureExtractor {
 mod tests {
     use super::*;
 
-    fn toks(s: &str) -> Vec<String> {
-        s.split_whitespace().map(|t| t.to_string()).collect()
-    }
 
     fn toks_raw(s: &str) -> Vec<String> {
         vec![s.to_string()]

@@ -190,7 +190,7 @@ impl ExperimentCheckpointer {
         bandit: &ThompsonBandit,
         run_index: usize,
     ) -> Result<(), CheckpointError> {
-        if run_index % self.config.interval == 0 && run_index > 0 {
+        if run_index.is_multiple_of(self.config.interval) && run_index > 0 {
             self.save(bandit, run_index).await?;
         }
         Ok(())
@@ -318,7 +318,7 @@ mod tests {
         let tmp = NamedTempFile::new().unwrap();
         let path = tmp.path().to_path_buf();
         let config = CheckpointConfig { path, interval: 1 };
-        let mut cp = ExperimentCheckpointer::new(config.clone());
+        let cp = ExperimentCheckpointer::new(config.clone());
 
         let mut bandit = empty_bandit();
         bandit.update("a", 0.9);

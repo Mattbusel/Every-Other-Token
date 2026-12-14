@@ -169,7 +169,7 @@ impl StyleSignature {
 
         // Split into sentences on `.`, `!`, `?` terminators.
         let sentences: Vec<&str> = text
-            .split(|c| c == '.' || c == '!' || c == '?')
+            .split(['.', '!', '?'])
             .map(|s| s.trim())
             .filter(|s| !s.is_empty())
             .collect();
@@ -742,7 +742,7 @@ mod tests {
         let results = matcher.identify("hello world test");
         assert_eq!(results.len(), 1);
         let score = results[0].combined_score;
-        assert!(score >= 0.0 && score <= 1.0, "score={score} out of [0,1]");
+        assert!((0.0..=1.0).contains(&score), "score={score} out of [0,1]");
     }
 
     // ── Similarity helpers ──────────────────────────────────────────────────

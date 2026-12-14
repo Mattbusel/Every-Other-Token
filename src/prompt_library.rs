@@ -96,7 +96,7 @@ impl PromptLibrary {
     /// Return the top `n` templates by usage count (descending).
     pub fn popular(&self, n: usize) -> Vec<&PromptTemplate> {
         let mut v: Vec<&PromptTemplate> = self.templates.values().collect();
-        v.sort_by(|a, b| b.usage_count.cmp(&a.usage_count));
+        v.sort_by_key(|e| std::cmp::Reverse(e.usage_count));
         v.truncate(n);
         v
     }

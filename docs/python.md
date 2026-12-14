@@ -117,6 +117,39 @@ print(render_text(tokens))       # ANSI coloured, for a terminal
 print(summarize(tokens).perplexity)
 ```
 
+## Gate a pipeline: which spans to check, pass or fail (0.2.0)
+
+The heatmap is for reading one answer. For many answers, `uncertain_spans`
+lists the runs of low-confidence tokens as text with character offsets, and
+`check` turns confidence limits into a pass or fail with reasons:
+
+```python
+from every_other_token import check, uncertain_spans
+
+result = check(resp, min_mean_confidence=0.8, max_low_fraction=0.05)
+if not result:                      # bool(result) is result.passed
+    print(result.reasons)           # ('mean confidence 0.731 < 0.8',)
+    for span in result.spans:       # what to verify or retrieve for
+        print(span.text, span.start, span.end, span.min_confidence)
+
+uncertain_spans(resp, threshold=0.4, max_gap=1)   # spans only
+```
+
+`max_gap` confident tokens between two unsure ones keep them in one span, so
+a short word between two guesses does not split the claim. An answer with no
+logprobs fails any limit with a reason that says to request `logprobs=True`.
+
+The same limits on the command line exit with status 3 when they are not met,
+so a CI job can fail when a prompt or model change makes answers less sure:
+
+```
+eot-py response.json --min-mean-confidence 0.8 --max-low-fraction 0.05 --format json
+```
+
+`--format json` then also carries `check` (passed, reasons) and
+`uncertain_spans`. To price the extra `logprobs=True` calls per month, see the
+[LLM API cost calculator](https://tensorust.com/tools/llm-api-cost/?utm_source=pypi&utm_medium=docs&utm_campaign=every-other-token).
+
 ## Command line: `eot-py`
 
 Save a response as JSON (for example `resp.model_dump_json()`), then:

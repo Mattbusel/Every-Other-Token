@@ -79,7 +79,7 @@ pub fn parse_cot_steps(text: &str) -> Vec<CoTStep> {
 
         // Match numbered list "1." or "1)"
         let numbered_match = if step_match.is_none() {
-            let dot_pos = line.find(|c: char| c == '.' || c == ')');
+            let dot_pos = line.find(['.', ')']);
             dot_pos.and_then(|pos| {
                 let num_part = &line[..pos];
                 if num_part.chars().all(|c| c.is_ascii_digit()) && !num_part.is_empty() {
@@ -97,11 +97,7 @@ pub fn parse_cot_steps(text: &str) -> Vec<CoTStep> {
             "Fourth,", "Finally,", "Finally ", "Lastly,", "Lastly "];
         let marker_match = if step_match.is_none() && numbered_match.is_none() {
             MARKERS.iter().find_map(|&m| {
-                if line.starts_with(m) {
-                    Some(line[m.len()..].trim().to_string())
-                } else {
-                    None
-                }
+                line.strip_prefix(m).map(|rest| rest.trim().to_string())
             })
         } else {
             None
@@ -144,7 +140,7 @@ pub fn parse_cot_steps(text: &str) -> Vec<CoTStep> {
 }
 
 fn is_numbered_list_item(s: &str) -> bool {
-    let end = s.find(|c: char| c == '.' || c == ')').unwrap_or(0);
+    let end = s.find(['.', ')']).unwrap_or(0);
     if end == 0 { return false; }
     s[..end].chars().all(|c| c.is_ascii_digit())
 }
@@ -194,9 +190,7 @@ pub fn extract_final_answer(text: &str) -> Option<String> {
 
     // Fallback: last non-empty sentence.
     text.split(['.', '!', '?'])
-        .map(|s| s.trim())
-        .filter(|s| !s.is_empty())
-        .last()
+        .map(|s| s.trim()).rfind(|s| !s.is_empty())
         .map(|s| s.to_string())
 }
 
@@ -501,7 +495,7 @@ mod tests {
     #[test]
     fn analyzer_depth_score_zero_for_empty() {
         let score = CoTAnalyzer::reasoning_depth_score("");
-        assert!(score >= 0.0 && score <= 1.0);
+        assert!((0.0..=1.0).contains(&score));
     }
 
     #[test]

@@ -5,6 +5,8 @@ Examples::
     eot-py response.json -o heatmap.html      # standalone HTML page
     eot-py response.json --format text        # coloured terminal output
     cat response.json | eot-py - --format json
+    eot-py response.json --min-mean-confidence 0.8 --max-low-fraction 0.05
+                                              # exit 3 if the answer is too unsure
 """
 
 from __future__ import annotations
@@ -16,6 +18,7 @@ from typing import List, Optional
 
 from . import __version__
 from ._parse import ResponseShapeError, parse
+from ._gate import check
 from ._render import DEFAULT_HIGH, DEFAULT_MID, band, render_text, render_tokens, summarize
 
 
@@ -42,6 +45,16 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--mid", type=float, default=DEFAULT_MID, help="confidence for amber (default 0.4)")
     p.add_argument("--no-color", action="store_true", help="plain text output")
     p.add_argument("--title", default="Token confidence", help="HTML page title")
+    gate = p.add_argument_group(
+        "gate (exit 3 when a limit is not met; for CI and batch pipelines)"
+    )
+    gate.add_argument("--min-mean-confidence", type=float, metavar="C", help="fail if mean confidence < C")
+    gate.add_argument(
+        "--max-low-fraction", type=float, metavar="F", help="fail if more than F of the tokens are below --mid"
+    )
+    gate.add_argument(
+        "--min-token-confidence", type=float, metavar="C", help="fail if any single token is below C"
+    )
     p.add_argument("--version", action="version", version=f"eot-py {__version__}")
     return p
 
@@ -69,6 +82,18 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"eot-py: {exc}", file=sys.stderr)
         return 1
 
+    result = check(
+        tokens,
+        min_mean_confidence=args.min_mean_confidence,
+        max_low_fraction=args.max_low_fraction,
+        min_token_confidence=args.min_token_confidence,
+        high=args.high,
+        mid=args.mid,
+    )
+    gated = any(
+        x is not None for x in (args.min_mean_confidence, args.max_low_fraction, args.min_token_confidence)
+    )
+
     fmt = args.format or ("html" if args.output or not sys.stdout.isatty() else "text")
     if fmt == "html":
         out = render_tokens(tokens, high=args.high, mid=args.mid).page(args.title)
@@ -85,6 +110,14 @@ def main(argv: Optional[List[str]] = None) -> int:
                     "mid": s.mid,
                     "low": s.low,
                 },
+                "check": {
+                    "passed": result.passed,
+                    "reasons": list(result.reasons),
+                },
+                "uncertain_spans": [
+                    {"start": sp.start, "end": sp.end, "text": sp.text, "min_confidence": sp.min_confidence}
+                    for sp in result.spans
+                ],
                 "tokens": [
                     {
                         "text": t.text,
@@ -123,6 +156,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             stream.write(out)
         except UnicodeEncodeError:
             stream.buffer.write(out.encode("utf-8"))  # type: ignore[attr-defined]
+    if gated:
+        if result.passed:
+            print("eot-py: check passed", file=sys.stderr)
+        else:
+            for reason in result.reasons:
+                print(f"eot-py: check failed: {reason}", file=sys.stderr)
+            return 3
     return 0
 
 

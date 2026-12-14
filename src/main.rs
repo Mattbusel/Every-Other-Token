@@ -186,6 +186,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if let Some(ref record_path) = args.record {
         if let Err(e) = std::fs::OpenOptions::new()
             .create(true)
+            .truncate(false) // probe only; the recording is written later
             .write(true)
             .open(record_path)
         {

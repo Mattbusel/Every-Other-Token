@@ -176,7 +176,7 @@ pub fn extractive_summary(texts: &[String], target_sentences: usize) -> String {
     let mut all_sentences: Vec<(usize, &str)> = Vec::new();
     for text in texts {
         let sents: Vec<&str> = text
-            .split(|c| c == '.' || c == '!' || c == '?')
+            .split(['.', '!', '?'])
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .collect();

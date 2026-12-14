@@ -281,7 +281,7 @@ pub fn leave_room(
 pub fn broadcast(store: &RoomStore, code: &str, msg: serde_json::Value) {
     if let Ok(guard) = store.lock() {
         if let Some(room) = guard.get(code) {
-            if let Err(_) = room.broadcast_tx.send(msg) {
+            if room.broadcast_tx.send(msg).is_err() {
                 tracing::debug!(room_code = %code, "broadcast dropped: no active subscribers");
             }
         }
@@ -2313,7 +2313,7 @@ mod tests {
             assert_eq!(parts.len(), 3, "code should have 3 hyphen-separated parts: {}", code);
             // Third part should be a number 10-99
             let num: u8 = parts[2].parse().expect("third part should be a number");
-            assert!(num >= 10 && num <= 99, "number part should be 10-99: {}", num);
+            assert!((10..=99).contains(&num), "number part should be 10-99: {}", num);
         }
     }
 

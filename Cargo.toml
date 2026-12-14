@@ -1,6 +1,6 @@
 [package]
 name = "every-other-token"
-version = "5.0.2"
+version = "5.0.3"
 edition = "2021"
 rust-version = "1.89"
 authors = ["Matthew Busel"]
@@ -115,6 +115,9 @@ unsafe_code = "forbid"
 [lints.clippy]
 unwrap_used = "allow"
 expect_used = "allow"
+# Index loops over DP tables and parallel arrays read better than zipped iterators.
+needless_range_loop = "allow"
+type_complexity = "allow"
 
 [profile.release]
 opt-level = 3

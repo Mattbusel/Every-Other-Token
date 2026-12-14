@@ -415,11 +415,10 @@ impl DocumentParser {
         let words = text.split_whitespace();
         for word in words {
             let word = word.trim_matches(|c: char| !c.is_alphanumeric() && c != '/' && c != ':' && c != '.' && c != '-' && c != '_' && c != '?' && c != '=' && c != '&' && c != '#' && c != '%');
-            if word.starts_with("http://") || word.starts_with("https://") {
-                if !links.contains(&word.to_string()) {
+            if (word.starts_with("http://") || word.starts_with("https://"))
+                && !links.contains(&word.to_string()) {
                     links.push(word.to_string());
                 }
-            }
         }
 
         links
@@ -466,7 +465,7 @@ impl DocumentParser {
         let spanish = ["el", "la", "los", "las", "es", "son", "y", "o", "en", "de", "un", "una", "que", "se", "no"];
         let german = ["der", "die", "das", "ist", "sind", "und", "oder", "in", "von", "zu", "ein", "eine", "er", "sie", "es"];
         // Chinese: look for CJK characters
-        let chinese_chars = text.chars().filter(|&c| c >= '\u{4E00}' && c <= '\u{9FFF}').count();
+        let chinese_chars = text.chars().filter(|&c| ('\u{4E00}'..='\u{9FFF}').contains(&c)).count();
 
         let scores = [
             ("English", score(&english)),

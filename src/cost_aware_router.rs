@@ -84,7 +84,7 @@ impl ComplexitySignal {
 
         // --- average sentence length ---
         let sentences: Vec<&str> = text
-            .split(|c| c == '.' || c == '!' || c == '?')
+            .split(['.', '!', '?'])
             .filter(|s| !s.trim().is_empty())
             .collect();
         let sentence_count = sentences.len().max(1);

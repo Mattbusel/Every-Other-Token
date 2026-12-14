@@ -173,12 +173,11 @@ impl OutputParser {
             if let Some(idx) = trimmed.find(':') {
                 let key = trimmed[..idx].trim();
                 let val = trimmed[idx + 1..].trim();
-                if !key.is_empty() && !val.is_empty() && !key.contains(' ') || key.len() <= 40 {
-                    if !key.is_empty() && !val.is_empty() {
+                if (!key.is_empty() && !val.is_empty() && !key.contains(' ') || key.len() <= 40)
+                    && !key.is_empty() && !val.is_empty() {
                         map.insert(key.to_string(), val.to_string());
                         continue;
                     }
-                }
             }
             // Try "key = value"
             if let Some(idx) = trimmed.find('=') {
@@ -199,7 +198,7 @@ impl OutputParser {
 
 /// Try to parse a fenced block starting at `text` (which must start with ```).
 /// Returns (language, code, rest_of_text) or None.
-fn extract_fenced_block<'a>(text: &'a str) -> Option<(&'a str, &'a str, &'a str)> {
+fn extract_fenced_block(text: &str) -> Option<(&str, &str, &str)> {
     if !text.starts_with("```") {
         return None;
     }
@@ -290,8 +289,8 @@ fn strip_numbered(s: &str) -> Option<&str> {
 fn strip_bullet(s: &str) -> Option<&str> {
     let prefixes = ["- ", "* ", "+ ", "• "];
     for p in &prefixes {
-        if s.starts_with(p) {
-            return Some(&s[p.len()..]);
+        if let Some(rest) = s.strip_prefix(p) {
+            return Some(rest);
         }
     }
     None

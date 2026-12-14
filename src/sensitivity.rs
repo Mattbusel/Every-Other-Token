@@ -34,6 +34,7 @@ use std::collections::HashMap;
 
 /// How to mutate individual prompt elements.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Default)]
 pub enum MutationStrategy {
     /// Replace a word with a synonym or random word from a small built-in list.
     WordSubstitution,
@@ -44,14 +45,10 @@ pub enum MutationStrategy {
     /// Reverse the order of all words in the sentence.
     Reversal,
     /// Apply all of the above.
+    #[default]
     All,
 }
 
-impl Default for MutationStrategy {
-    fn default() -> Self {
-        Self::All
-    }
-}
 
 // ── Config ────────────────────────────────────────────────────────────────────
 
@@ -280,8 +277,8 @@ impl SensitivityAnalyzer {
             }
 
             // Adjacent swap.
-            if matches!(strategy, MutationStrategy::AdjacentSwap | MutationStrategy::All) {
-                if i + 1 < words.len() {
+            if matches!(strategy, MutationStrategy::AdjacentSwap | MutationStrategy::All)
+                && i + 1 < words.len() {
                     let mut mutated = words.clone();
                     mutated.swap(i, i + 1);
                     variations.push(PromptVariation {
@@ -291,7 +288,6 @@ impl SensitivityAnalyzer {
                         mutated_prompt: mutated.join(" "),
                     });
                 }
-            }
 
             if variations.len() >= self.config.max_variations {
                 break;

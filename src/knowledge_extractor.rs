@@ -194,7 +194,7 @@ impl KnowledgeExtractor {
                 let lower = phrase.to_lowercase();
                 let stop = ["the", "a", "an", "in", "of", "at", "to", "is", "are", "was", "were", "and", "or", "but"];
                 if !stop.contains(&lower.as_str()) && phrase.len() > 1 {
-                    let context_start = if start_off > 50 { start_off - 50 } else { 0 };
+                    let context_start = start_off.saturating_sub(50);
                     let context = &text[context_start..std::cmp::min(text.len(), span_end + 50)];
                     let (etype, conf) = Self::classify_entity(&phrase, context);
                     entities.push(Entity {

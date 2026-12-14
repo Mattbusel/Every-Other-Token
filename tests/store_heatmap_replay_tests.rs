@@ -14,7 +14,7 @@ fn make_event(idx: usize, confidence: Option<f32>) -> TokenEvent {
         text: format!("tok{}", idx),
         original: format!("tok{}", idx),
         index: idx,
-        transformed: idx % 2 == 0,
+        transformed: idx.is_multiple_of(2),
         importance: 0.5,
         chaos_label: None,
         provider: None,

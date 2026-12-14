@@ -38,6 +38,7 @@ use std::collections::HashMap;
 
 /// How to corrupt the original prompt for the noisy run.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Default)]
 pub enum CorruptionStrategy {
     /// Replace every token with a random token from a fixed vocabulary.
     RandomTokenSwap,
@@ -46,16 +47,12 @@ pub enum CorruptionStrategy {
     /// Shuffle the token order uniformly at random.
     Shuffle,
     /// Zero-ablate: replace all tokens with a single neutral filler token ("the").
+    #[default]
     ZeroAblate,
     /// Corrupt only a specific subset of positions (given as indices).
     PositionSubset(Vec<usize>),
 }
 
-impl Default for CorruptionStrategy {
-    fn default() -> Self {
-        Self::ZeroAblate
-    }
-}
 
 // ── Config ────────────────────────────────────────────────────────────────────
 

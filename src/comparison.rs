@@ -253,7 +253,7 @@ impl CrossModelAnalyzer {
 
         let js = hists.iter().map(|p| kl(p, &m)).sum::<f64>() / n;
         // Clamp to [0.0, 1.0] to handle floating-point noise.
-        js.max(0.0).min(1.0)
+        js.clamp(0.0, 1.0)
     }
 
     /// Compute the NxN Pearson correlation matrix between model confidence sequences.
@@ -282,7 +282,7 @@ impl CrossModelAnalyzer {
             let den_a: f64 = a.iter().map(|x| (x - mean_a).powi(2)).sum::<f64>().sqrt();
             let den_b: f64 = b.iter().map(|y| (y - mean_b).powi(2)).sum::<f64>().sqrt();
             let den = den_a * den_b;
-            if den.abs() < f64::EPSILON { 0.0 } else { (num / den).max(-1.0).min(1.0) }
+            if den.abs() < f64::EPSILON { 0.0 } else { (num / den).clamp(-1.0, 1.0) }
         };
 
         (0..n)

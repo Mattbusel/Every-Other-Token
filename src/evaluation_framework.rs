@@ -148,7 +148,7 @@ fn jaccard(a: &std::collections::HashSet<String>, b: &std::collections::HashSet<
 }
 
 fn sentences(text: &str) -> Vec<&str> {
-    text.split(|c| c == '.' || c == '!' || c == '?')
+    text.split(['.', '!', '?'])
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .collect()
@@ -431,7 +431,7 @@ impl LlmEvaluator {
                 EvaluationMetric::Groundedness => self.evaluate_groundedness(response, context),
                 EvaluationMetric::Relevance => self.evaluate_relevance(response, query),
                 EvaluationMetric::Faithfulness => {
-                    self.evaluate_faithfulness(response, &source_docs.iter().map(|s: &&str| *s).collect::<Vec<_>>())
+                    self.evaluate_faithfulness(response, &source_docs.to_vec())
                 }
                 EvaluationMetric::Completeness => self.evaluate_completeness(response, query),
                 EvaluationMetric::Coherence => self.evaluate_coherence(response),

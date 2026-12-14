@@ -452,7 +452,7 @@ impl Transform {
     /// Apply the transform to `token` at the given `rate`.
     /// `rate` must be in `[0.0, 1.0]`.
     pub fn apply_at_rate(&self, token: &str, rate: f64) -> String {
-        debug_assert!(rate >= 0.0 && rate <= 1.0, "rate must be in [0, 1]");
+        debug_assert!((0.0..=1.0).contains(&rate), "rate must be in [0, 1]");
         let _ = rate;
         self.apply(token)
     }
@@ -466,7 +466,7 @@ impl Transform {
 
     /// Apply the transform to `token`, asserting that `rate` is valid.
     pub fn apply_with_rate_check(&self, token: &str, rate: f64) -> String {
-        debug_assert!(rate >= 0.0 && rate <= 1.0, "rate must be in [0, 1]");
+        debug_assert!((0.0..=1.0).contains(&rate), "rate must be in [0, 1]");
         let _ = rate;
         self.apply(token)
     }
@@ -898,7 +898,7 @@ mod tests {
     fn test_importance_clamped() {
         for pos in 0..100 {
             let imp = calculate_token_importance("test", pos);
-            assert!(imp >= 0.0 && imp <= 1.0);
+            assert!((0.0..=1.0).contains(&imp));
         }
     }
 
@@ -982,7 +982,7 @@ mod tests {
         for token in &tokens {
             for pos in [0, 1, 5, 25, 50, 100] {
                 let imp = calculate_token_importance(token, pos);
-                assert!(imp >= 0.0 && imp <= 1.0);
+                assert!((0.0..=1.0).contains(&imp));
             }
         }
     }
@@ -1303,7 +1303,7 @@ mod tests {
         use rand::SeedableRng;
         let mut rng = rand::rngs::StdRng::seed_from_u64(123);
         let v = calculate_token_importance_rng("algorithm", 5, &mut rng);
-        assert!(v >= 0.0 && v <= 1.0);
+        assert!((0.0..=1.0).contains(&v));
     }
 
     // -- Scramble and Delete extended tests (Improvement 7) --
@@ -1358,7 +1358,7 @@ mod tests {
         for _ in 0..200 {
             seen.insert(Transform::Scramble.apply("ab"));
         }
-        assert!(seen.len() >= 1, "scramble of two chars should work");
+        assert!(!seen.is_empty(), "scramble of two chars should work");
     }
 
     // ---- rstest parameterized tests ----

@@ -204,7 +204,7 @@ impl VocabularyAnalyzer {
     /// exponent of exactly 1.0 (perfect natural-language distribution).
     pub fn zipf_score(&self) -> f64 {
         let params = Zipf::fit(&self.vocab);
-        (1.0 - (params.exponent - 1.0).abs()).max(0.0).min(1.0)
+        (1.0 - (params.exponent - 1.0).abs()).clamp(0.0, 1.0)
     }
 
     /// Expose the reference vocabulary.
@@ -227,7 +227,7 @@ fn median_f64(values: &[f64]) -> f64 {
     let mut sorted = values.to_vec();
     sorted.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
     let mid = sorted.len() / 2;
-    if sorted.len() % 2 == 0 {
+    if sorted.len().is_multiple_of(2) {
         (sorted[mid - 1] + sorted[mid]) / 2.0
     } else {
         sorted[mid]
@@ -402,7 +402,7 @@ mod tests {
         let docs = corpus(&[&["a", "b", "b", "c", "c", "c"]]);
         let va = VocabularyAnalyzer::build_from_corpus(&docs);
         let score = va.zipf_score();
-        assert!(score >= 0.0 && score <= 1.0);
+        assert!((0.0..=1.0).contains(&score));
     }
 
     // 18. zipf_score near 1 for good natural distribution

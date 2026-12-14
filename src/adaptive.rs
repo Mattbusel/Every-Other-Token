@@ -167,7 +167,7 @@ impl QualityMetric {
 
     fn is_punctuation(token: &str) -> bool {
         PUNCTUATION_TOKENS.contains(&token)
-            || (token.len() == 1 && !token.chars().next().map_or(false, |c| c.is_alphanumeric()))
+            || (token.len() == 1 && !token.chars().next().is_some_and(|c| c.is_alphanumeric()))
     }
 }
 

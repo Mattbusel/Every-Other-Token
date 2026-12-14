@@ -153,8 +153,8 @@ const FILLER_WORDS: &[&str] = &[
 /// Remove filler words from text.
 pub fn strip_filler_words(text: &str) -> String {
     let mut result = String::new();
-    let mut words = text.split_whitespace().peekable();
-    while let Some(word) = words.next() {
+    let words = text.split_whitespace().peekable();
+    for word in words {
         // Strip punctuation for comparison
         let lower = word.to_lowercase();
         let core = lower.trim_matches(|c: char| !c.is_alphanumeric());

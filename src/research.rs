@@ -1041,8 +1041,8 @@ impl BatchProgress {
         let elapsed = self.start.elapsed().as_secs_f64();
         let bar_len = 40usize;
         let filled = (pct * bar_len / 100).min(bar_len);
-        let bar: String = std::iter::repeat('#').take(filled)
-            .chain(std::iter::repeat('-').take(bar_len - filled))
+        let bar: String = std::iter::repeat_n('#', filled)
+            .chain(std::iter::repeat_n('-', bar_len - filled))
             .collect();
         eprintln!(
             "[batch] [{bar}] {}/{} ({pct}%) {label} ({elapsed:.1}s)",
@@ -1806,7 +1806,7 @@ mod tests {
     fn test_percentile_latency_p95() {
         let data: Vec<u64> = (1..=100).collect();
         let p95 = percentile_latency(&data, 95).unwrap();
-        assert!(p95 >= 94 && p95 <= 100, "p95={}", p95);
+        assert!((94..=100).contains(&p95), "p95={}", p95);
     }
 
     #[test]

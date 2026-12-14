@@ -182,7 +182,7 @@ impl ContextOptimizer {
     /// Lower priority number = higher importance (SYSTEM=0 is most important).
     pub fn prioritize(
         &self,
-        entries: &mut Vec<ContextEntry>,
+        entries: &mut [ContextEntry],
         budget_tokens: usize,
     ) -> Vec<ContextEntry> {
         // Sort ascending by priority value (0 = SYSTEM = most important first),
@@ -354,6 +354,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::assertions_on_constants)] // documents the ordering contract
     fn test_priority_constants() {
         assert!(Priority::SYSTEM < Priority::CRITICAL);
         assert!(Priority::CRITICAL < Priority::HIGH);

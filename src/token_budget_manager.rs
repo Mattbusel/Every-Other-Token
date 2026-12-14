@@ -188,7 +188,7 @@ impl TokenBudgetManager {
         self.history
             .iter()
             .zip(self.usage_history.iter())
-            .map(|(turn, (allocated, used))| BudgetUsage {
+            .map(|(_turn, (allocated, used))| BudgetUsage {
                 allocated: *allocated,
                 used: *used,
                 efficiency: if *allocated == 0 {

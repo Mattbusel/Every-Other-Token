@@ -51,7 +51,7 @@ impl TokenEntry {
     fn new(token_text: impl Into<String>, sentiment_score: f64) -> Self {
         Self {
             token_text: token_text.into(),
-            sentiment_score: sentiment_score.max(-1.0).min(1.0),
+            sentiment_score: sentiment_score.clamp(-1.0, 1.0),
             importance_score: 0.0,
             frequency: 1,
             user_feedback_count: 0,
@@ -86,14 +86,14 @@ impl TokenDictionary {
     /// sentiment as the initial score.  Otherwise the score is updated with an
     /// exponentially-weighted running average.
     pub fn record_token(&mut self, token: &str, context_sentiment: f64) {
-        let sentiment = context_sentiment.max(-1.0).min(1.0);
+        let sentiment = context_sentiment.clamp(-1.0, 1.0);
         let key = token.to_lowercase();
 
         match self.entries.get_mut(&key) {
             Some(entry) => {
                 // EMA update: score = alpha * new + (1 - alpha) * old
                 entry.sentiment_score = EMA_ALPHA * sentiment + (1.0 - EMA_ALPHA) * entry.sentiment_score;
-                entry.sentiment_score = entry.sentiment_score.max(-1.0).min(1.0);
+                entry.sentiment_score = entry.sentiment_score.clamp(-1.0, 1.0);
                 entry.frequency += 1;
                 // Importance grows with log of frequency, capped at 1.0.
                 entry.importance_score = ((entry.frequency as f64).ln() / 10.0).min(1.0);
@@ -331,11 +331,11 @@ mod tests {
         let mut dict = TokenDictionary::new();
         dict.record_token("over", 2.0);
         let s = dict.get_sentiment("over");
-        assert!(s <= 1.0 && s >= -1.0, "Sentiment must stay in [-1,1], got {}", s);
+        assert!((-1.0..=1.0).contains(&s), "Sentiment must stay in [-1,1], got {}", s);
 
         dict.record_token("under", -2.0);
         let s2 = dict.get_sentiment("under");
-        assert!(s2 <= 1.0 && s2 >= -1.0);
+        assert!((-1.0..=1.0).contains(&s2));
     }
 
     #[test]

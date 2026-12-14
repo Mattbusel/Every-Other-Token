@@ -177,11 +177,10 @@ fn detect_cycle(steps: &[ReasoningStep]) -> Option<String> {
     let mut stack: HashSet<u32> = HashSet::new();
 
     for start in adj.keys().copied() {
-        if !visited.contains(&start) {
-            if dfs_has_cycle(start, &adj, &mut visited, &mut stack) {
+        if !visited.contains(&start)
+            && dfs_has_cycle(start, &adj, &mut visited, &mut stack) {
                 return Some(format!("cycle detected involving step {}", start));
             }
-        }
     }
     None
 }

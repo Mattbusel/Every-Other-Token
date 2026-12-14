@@ -305,3 +305,58 @@ def test_cli_entry_point_reads_stdin():
         check=True,
     )
     assert json.loads(proc.stdout)["summary"]["tokens"] == 4
+
+
+# --------------------------------------------------------------------------
+# Gate: uncertain spans and pass/fail checks
+# --------------------------------------------------------------------------
+
+
+def test_uncertain_spans_point_at_the_guess():
+    resp = load("chat_completion.json")
+    spans = eot.uncertain_spans(resp)
+    answer = "".join(t.text for t in parse(resp))
+    assert [s.text for s in spans] == ["Paris"]
+    sp = spans[0]
+    assert answer[sp.start:sp.end] == "Paris"
+    assert sp.min_confidence == pytest.approx(math.exp(-1.6))
+    # A higher threshold also catches " is" (0.55) and joins it with Paris.
+    assert [s.text for s in eot.uncertain_spans(resp, threshold=0.6)] == ["is Paris"]
+
+
+def test_uncertain_spans_gap_splits_runs():
+    T, A = eot.Token, eot.Alternative
+    toks = [T("a", -3.0), T(" b", -0.01), T(" c", -0.01), T(" d", -3.0)]
+    assert [s.text for s in eot.uncertain_spans(toks, max_gap=1)] == ["a", "d"]
+    assert [s.text for s in eot.uncertain_spans(toks, max_gap=2)] == ["a b c d"]
+    assert A("x", 0.0).probability == 1.0
+
+
+def test_check_passes_and_fails_with_reasons():
+    resp = load("chat_completion.json")
+    ok = eot.check(resp, min_mean_confidence=0.5)
+    assert ok and ok.passed and ok.reasons == ()
+    bad = eot.check(resp, min_mean_confidence=0.99, max_low_fraction=0.0, min_token_confidence=0.5)
+    assert not bad
+    assert len(bad.reasons) == 3
+    assert bad.low_fraction == pytest.approx(bad.summary.low / bad.summary.scored)
+    assert [s.text for s in bad.spans] == ["Paris"]
+    # No limits given: always passes.
+    assert eot.check(resp).passed
+
+
+def test_check_without_logprobs_fails_only_when_limited():
+    toks = [eot.Token("hi", None)]
+    assert eot.check(toks).passed
+    r = eot.check(toks, min_mean_confidence=0.1)
+    assert not r.passed and "no logprobs" in r.reasons[0]
+
+
+def test_cli_gate_exit_codes(tmp_path, capsys):
+    src = str(FIX / "chat_completion.json")
+    assert main([src, "--format", "json", "--min-mean-confidence", "0.5"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["check"]["passed"] is True
+    assert out["uncertain_spans"][0]["text"] == "Paris"
+    assert main([src, "--format", "json", "--min-mean-confidence", "0.99"]) == 3
+    assert "check failed" in capsys.readouterr().err

@@ -83,7 +83,7 @@ fn cosine_similarity(a: &HashMap<String, f64>, b: &HashMap<String, f64>) -> f64 
     let norm_a: f64 = a.values().map(|v| v * v).sum::<f64>().sqrt();
     let norm_b: f64 = b.values().map(|v| v * v).sum::<f64>().sqrt();
     let denom = norm_a * norm_b;
-    if denom < f64::EPSILON { 0.0 } else { (dot / denom).max(0.0).min(1.0) }
+    if denom < f64::EPSILON { 0.0 } else { (dot / denom).clamp(0.0, 1.0) }
 }
 
 // ---------------------------------------------------------------------------
@@ -128,7 +128,7 @@ impl SemanticDriftTracker {
         if self.tokens.is_empty() {
             0
         } else {
-            (self.tokens.len() + self.window_size - 1) / self.window_size
+            self.tokens.len().div_ceil(self.window_size)
         }
     }
 
@@ -225,7 +225,7 @@ impl HeatmapExporter {
 
         for (i, row) in heatmap.iter().enumerate() {
             for (j, &val) in row.iter().enumerate() {
-                let val = val.max(0.0).min(1.0);
+                let val = val.clamp(0.0, 1.0);
                 // Blue (similar) → Red (divergent)
                 let r = ((1.0 - val) * 255.0) as u8;
                 let g = 0u8;
