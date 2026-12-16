@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## Unreleased
+
+- Docs: new project site at https://mattbusel.github.io/Every-Other-Token/ ("Watch a model doubt itself."), with install box, linked proof numbers and structured data; new social preview card.
+
 ## [5.0.3] - 2026-12-14
 
 ### Added
