@@ -1,0 +1,40 @@
+name: Verify confidence-diff action
+on:
+  push:
+    paths:
+      - 'action.yml'
+      - '.github/workflows/verify-action.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: ./
+        id: good
+        with:
+          baseline: 'examples/reference.jsonl'
+          candidate: 'examples/reference.jsonl'
+          max_drop: '0.10'
+      - name: Verify output
+        env:
+          REPORT: ${{ steps.good.outputs.report }}
+        run: |
+          set -euo pipefail
+          test -s "$REPORT"
+          jq -se 'length>0 and all(.regression==false)' "$REPORT"
+      - uses: ./
+        id: bad
+        continue-on-error: true
+        with:
+          baseline: 'examples/reference.jsonl'
+          candidate: 'examples/changed.jsonl'
+          max_drop: '0.10'
+      - name: Reject a false pass
+        if: steps.bad.outcome != 'failure'
+        run: exit 1

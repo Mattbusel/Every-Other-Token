@@ -1,0 +1,56 @@
+name: 'OpenAI Logprob Regression Check'
+description: 'Compare OpenAI logprobs across two sets of prompt responses'
+branding:
+  icon: 'activity'
+  color: 'blue'
+inputs:
+  baseline:
+    description: 'JSONL file with a unique case field and Chat Completions logprobs per response'
+    required: true
+  candidate:
+    description: 'JSONL file with exactly the same case IDs'
+    required: true
+  max_drop:
+    description: 'Maximum absolute drop in geometric mean probability from 0 to 1'
+    required: false
+    default: '0.10'
+outputs:
+  report:
+    description: 'Absolute path to the local JSONL file for the next step in this job'
+    value: ${{ steps.run.outputs.report }}
+runs:
+  using: composite
+  steps:
+    - name: OpenAI Logprob Regression Check
+      id: run
+      shell: bash
+      env:
+        BASELINE: ${{ inputs.baseline }}
+        CANDIDATE: ${{ inputs.candidate }}
+        MAX_DROP: ${{ inputs.max_drop }}
+      run: |
+        set -euo pipefail
+        if [[ "$RUNNER_OS" != Linux || "$RUNNER_ARCH" != X64 ]]; then
+          echo "Use a Linux x64 runner with glibc 2.35 or later."
+          exit 2
+        fi
+        dir=$(mktemp -d "$RUNNER_TEMP/confidence-diff.XXXXXXXX")
+        tool="$dir/confidence-diff"
+        report="$dir/report.jsonl"
+        trap 'rm -f -- "$tool"' EXIT
+        curl -fsSL --proto '=https' --proto-redir '=https' --retry 2 --max-time 90 \
+          'https://github.com/Mattbusel/Every-Other-Token/releases/download/confidence-diff-v5.0.4/confidence-diff-linux-x64' -o "$tool"
+        printf '%s  %s\n' '59e78d60ac85e0a8277bc3e4240d704cdf2a54aa85154bf085cba9eb2e7cf737' "$tool" | sha256sum --check --status
+        chmod 700 "$tool"
+        check_file() {
+          local p
+          p=$(realpath -e -- "$1" 2>/dev/null) || { echo "Input file missing"; exit 2; }
+          [[ "$p" == "$GITHUB_WORKSPACE/"* && -f "$p" && -s "$p" ]] || { echo "Expected a nonempty file in the workspace"; exit 2; }
+        }
+        rc=0
+        check_file "$BASELINE"
+        check_file "$CANDIDATE"
+        "$tool" "$BASELINE" "$CANDIDATE" "$MAX_DROP" > "$report" || rc=$?
+        jq -s -r '"**Token confidence** · \(map(select(.regression)) | length) regressions across \(length) cases"' "$report" >> "$GITHUB_STEP_SUMMARY"
+        if [[ -s "$report" ]]; then printf 'report=%s\n' "$report" >> "$GITHUB_OUTPUT"; fi
+        exit "$rc"
