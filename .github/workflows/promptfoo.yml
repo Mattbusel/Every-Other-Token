@@ -1,0 +1,55 @@
+name: Check Promptfoo confidence export
+on:
+  workflow_dispatch:
+  push:
+    paths: ['examples/promptfoo/**', '.github/workflows/promptfoo.yml']
+permissions:
+  contents: read
+jobs:
+  paired:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      PROMPTFOO_DISABLE_TELEMETRY: '1'
+      PROMPTFOO_DISABLE_UPDATE: '1'
+      HUSKY: '0'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node --test examples/promptfoo/export.test.mjs
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: promptfoo/promptfoo
+          ref: 9a3642eb9646a45ee932a17170118c2d79d84eac
+          persist-credentials: false
+          path: promptfoo
+      - name: Evaluate identical answers from both revisions using Promptfoo
+        working-directory: promptfoo
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          cp -R ../examples/promptfoo examples/paired-invoices
+          for revision in baseline candidate; do
+            INVOICE_REVISION="$revision" npm run local -- eval -c examples/paired-invoices/promptfooconfig.yaml \
+              --no-cache --no-progress-bar --output "../$revision.json"
+            node ../examples/promptfoo/export.mjs "../$revision.json" > "../$revision.jsonl"
+          done
+      - uses: ./
+        continue-on-error: true
+        id: compare
+        with:
+          baseline: baseline.jsonl
+          candidate: candidate.jsonl
+          max_drop: '0.10'
+      - name: Only the Boston case should regress
+        env:
+          REPORT: ${{ steps.compare.outputs.report }}
+          STATUS: ${{ steps.compare.outcome }}
+        run: |
+          test "$STATUS" = failure
+          jq -se 'length == 2 and ([.[] | select(.regression) | .case] == ["invoice-us"])' "$REPORT"
