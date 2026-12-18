@@ -33,12 +33,24 @@ jobs:
         run: |
           set -euo pipefail
           npm ci --no-audit --no-fund
-          cp -R ../examples/promptfoo examples/paired-invoices
+          cp -R ../examples/promptfoo examples/eval-paired-logprobs
+          git update-ref refs/remotes/origin/main HEAD
+          git add --intent-to-add examples/eval-paired-logprobs
+          npm run l && npm run f
+          node --test examples/eval-paired-logprobs/export.test.mjs
+          git diff -- examples/eval-paired-logprobs > "$RUNNER_TEMP/example.diff"
           for revision in baseline candidate; do
-            INVOICE_REVISION="$revision" npm run local -- eval -c examples/paired-invoices/promptfooconfig.yaml \
+            INVOICE_REVISION="$revision" npm run local -- eval -c examples/eval-paired-logprobs/promptfooconfig.yaml \
               --no-cache --no-progress-bar --output "../$revision.json"
-            node ../examples/promptfoo/export.mjs "../$revision.json" > "../$revision.jsonl"
+            node examples/eval-paired-logprobs/export.mjs "../$revision.json" > "../$revision.jsonl"
           done
+      - name: Record the formatted synthetic example
+        if: always()
+        working-directory: promptfoo
+        run: |
+          if [[ -s "$RUNNER_TEMP/example.diff" ]]; then
+            grep -E '^\+[^+]|^\+$|^diff --git ' "$RUNNER_TEMP/example.diff"
+          fi
       - uses: ./
         continue-on-error: true
         id: compare
