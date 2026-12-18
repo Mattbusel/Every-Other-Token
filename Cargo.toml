@@ -1,6 +1,6 @@
 [package]
 name = "every-other-token"
-version = "5.0.3"
+version = "5.0.4"
 edition = "2021"
 rust-version = "1.89"
 authors = ["Matthew Busel"]
@@ -8,7 +8,7 @@ description = "Compare token confidence across matched OpenAI Chat Completions i
 license = "MIT"
 readme = "README.md"
 repository = "https://github.com/Mattbusel/Every-Other-Token"
-homepage = "https://every-other-token.vercel.app/"
+homepage = "https://mattbusel.github.io/Every-Other-Token/"
 documentation = "https://docs.rs/every-other-token"
 keywords = ["llm", "openai", "logprobs", "evaluation", "ci"]
 categories = ["command-line-utilities", "science", "development-tools"]

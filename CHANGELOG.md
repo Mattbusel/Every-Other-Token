@@ -7,8 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## Unreleased
+## [5.0.4] - 2026-12-18
 
+- Compare matched OpenAI Chat Completions JSONL files with `confidence_diff`. Fail CI on missing scores or a confidence drop beyond the configured threshold. Includes paired test fixtures.
 - Docs: new project site at https://mattbusel.github.io/Every-Other-Token/ ("Watch a model doubt itself."), with install box, linked proof numbers and structured data; new social preview card.
 
 ## [5.0.3] - 2026-12-14
