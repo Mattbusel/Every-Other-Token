@@ -4,7 +4,7 @@ Compare token confidence across matched OpenAI Chat Completions in CI. Find prom
 
 **Run `confidence-diff` without Rust** · [Linux x64](https://github.com/Mattbusel/Every-Other-Token/releases/download/confidence-diff-v5.0.4/confidence-diff-linux-x64) · [Windows x64, unsigned](https://github.com/Mattbusel/Every-Other-Token/releases/download/confidence-diff-v5.0.4/confidence-diff-windows-x64.exe) · [SHA-256](https://github.com/Mattbusel/Every-Other-Token/releases/download/confidence-diff-v5.0.4/SHA256SUMS)
 
-[GitHub Actions workflow](#github-actions) · [Homebrew and Scoop](#prebuilt-cli)
+[Claude Code and Codex plugin](plugins/prompt-confidence/) · [GitHub Actions workflow](#github-actions) · [Homebrew and Scoop](#prebuilt-cli)
 
 **Try it locally** with stable Rust and Cargo from [the repository](https://github.com/Mattbusel/Every-Other-Token). Run these commands from the repository root.
 

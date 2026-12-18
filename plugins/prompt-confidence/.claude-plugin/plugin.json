@@ -1,0 +1,9 @@
+{
+  "name": "prompt-confidence",
+  "version": "1.0.0",
+  "description": "Test whether a prompt edit reduced token confidence across matched OpenAI Chat Completions. Use for JSONL logprob comparisons, prompt regression gates or case-level drops without a second model call.",
+  "author": {
+    "name": "Tensorust"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,14 @@
+{
+  "name": "prompt-confidence-tools",
+  "owner": {
+    "name": "Tensorust"
+  },
+  "plugins": [
+    {
+      "name": "prompt-confidence",
+      "description": "Test whether a prompt edit reduced token confidence across matched OpenAI Chat Completions. Use for JSONL logprob comparisons, prompt regression gates or case-level drops without a second model call.",
+      "source": "./plugins/prompt-confidence",
+      "homepage": "https://github.com/Mattbusel/Every-Other-Token/tree/main/plugins/prompt-confidence"
+    }
+  ]
+}

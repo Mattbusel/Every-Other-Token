@@ -1,0 +1,22 @@
+name: Compare OpenAI prompt confidence
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - id: check
+        uses: Mattbusel/Every-Other-Token@50635487c0a01d9452f623b4d4b434259e1ba912
+        with:
+          baseline: baseline.jsonl
+          candidate: candidate.jsonl
+          max_drop: "0.10"
+      - name: Verify that the report exists
+        env:
+          REPORT: ${{ steps.check.outputs.report }}
+        run: test -s "$REPORT"
