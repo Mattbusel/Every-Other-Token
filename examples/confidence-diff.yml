@@ -1,0 +1,26 @@
+name: OpenAI Logprob Regression Check
+on: [workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  confidence-diff:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          repository: Mattbusel/Every-Other-Token
+          ref: f210a142883cc97266bd1e97ef6e741239b6aaec
+      - uses: Mattbusel/Every-Other-Token@f210a142883cc97266bd1e97ef6e741239b6aaec
+        id: check
+        with:
+          baseline: 'examples/reference.jsonl'
+          candidate: 'examples/changed.jsonl'
+          max_drop: '0.10'
+      - name: Save JSONL
+        if: always() && steps.check.outputs.report != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: confidence-diff
+          path: ${{ steps.check.outputs.report }}
+          retention-days: 3
