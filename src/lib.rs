@@ -1,3 +1,9 @@
+//! ## OpenAI logprob regression tests for prompt changes
+//!
+//! Compare token confidence across matched OpenAI Chat Completions in CI. Find prompt changes that lower confidence without calling a second model.
+//!
+//! [Run the confidence_diff example](https://github.com/Mattbusel/Every-Other-Token#readme) from a checkout. Add a unique case string to each response in two JSONL files. Capture choices[0].logprobs.content with the same model and tokenizer. The threshold is an absolute drop in geometric mean token probability. Missing cases or scores fail. Pair this signal with correctness tests because confident answers can be wrong.
+//!
 //! # every-other-token
 //!
 //! Watch an LLM answer token by token: intercept the OpenAI or Anthropic stream,

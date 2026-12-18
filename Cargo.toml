@@ -4,13 +4,13 @@ version = "5.0.3"
 edition = "2021"
 rust-version = "1.89"
 authors = ["Matthew Busel"]
-description = "Watch an LLM answer token by token: a CLI, terminal UI and web UI that intercepts the OpenAI, Anthropic, Gemini, OpenRouter or local (Ollama, OpenAI-compatible) stream, shows per-token confidence and perplexity from logprobs, and rewrites every other token live. Mock provider needs no API key."
+description = "Compare token confidence across matched OpenAI Chat Completions in CI. Find prompt changes that lower confidence without calling a second model."
 license = "MIT"
 readme = "README.md"
 repository = "https://github.com/Mattbusel/Every-Other-Token"
 homepage = "https://every-other-token.vercel.app/"
 documentation = "https://docs.rs/every-other-token"
-keywords = ["llm", "openai", "logprobs", "tui", "interpretability"]
+keywords = ["llm", "openai", "logprobs", "evaluation", "ci"]
 categories = ["command-line-utilities", "science", "development-tools"]
 # The Python package (python/) ships to PyPI on its own.
 exclude = ["/python"]
