@@ -34,9 +34,13 @@ jobs:
           set -euo pipefail
           npm ci --no-audit --no-fund
           cp -R ../examples/promptfoo examples/eval-paired-logprobs
+          cp ../examples/promptfoo/vitest.fixture test/examples/evalPairedLogprobs.test.ts
+          rm examples/eval-paired-logprobs/vitest.fixture
           git update-ref refs/remotes/origin/main HEAD
-          git add --intent-to-add examples/eval-paired-logprobs
+          git add --intent-to-add examples/eval-paired-logprobs test/examples/evalPairedLogprobs.test.ts
           npm run l && npm run f
+          cat test/examples/evalPairedLogprobs.test.ts
+          npx --no-install vitest run test/examples/evalPairedLogprobs.test.ts
           node --test examples/eval-paired-logprobs/export.test.mjs
           git diff -- examples/eval-paired-logprobs > "$RUNNER_TEMP/example.diff"
           for revision in baseline candidate; do
