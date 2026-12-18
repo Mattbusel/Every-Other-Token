@@ -16,7 +16,7 @@ cargo run --example confidence_diff -- examples/reference.jsonl examples/changed
 
 Add a unique case string to each response in two JSONL files. Capture choices[0].logprobs.content with the same model and tokenizer. The threshold is an absolute drop in geometric mean token probability. Missing cases or scores fail. Pair this signal with correctness tests because confident answers can be wrong.
 
-Braintrust and Promptfoo support broad evaluation suites. Add this local check when you already have logprobs and need to inspect a change without another inference call.
+**Already using Promptfoo?** [Compare two saved evaluations](examples/promptfoo/README.md) without another API call. Both sample invoices return the right currency and pass the perplexity limit. The paired check still catches the Boston result falling from 0.9512 to 0.4966.
 
 [Request a prompt regression pilot](mailto:mattbusel@gmail.com?subject=Every%20Other%20Token%20regression%20pilot)
 
